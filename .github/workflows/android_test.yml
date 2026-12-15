@@ -8,31 +8,10 @@ on:
       - '.github/workflows/android_test.yml'
 
 jobs:
-  emulator-test:
+  static-audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-          ls -l /dev/kvm && echo KVM_OK
-
-      - name: Setup SDK system image
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "emulator" "system-images;android-31;default;x86_64" >/dev/null
-
-      - name: Boot emulator (Android 12 x86_64, KVM)
-        run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n testavd -k "system-images;android-31;default;x86_64" -d pixel_5 --force
-          nohup "$ANDROID_HOME/emulator/emulator" -avd testavd -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -no-metrics > /tmp/emu.log 2>&1 &
-          timeout 600 bash -c 'adb wait-for-device; while [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" != "1" ]; do sleep 5; done; echo BOOT_COMPLETED'
-          adb shell getprop ro.build.version.release || true
-
       - name: Download latest release assets
         run: |
           REL_URL=$(curl -s https://api.github.com/repos/Seb5champion/module-hub/releases/latest | python3 -c "import json,sys;print(json.load(sys.stdin)['assets_url'])")
@@ -53,7 +32,6 @@ jobs:
             [ -e "$z" ] || continue
             echo "===== AUDIT $z ====="
             rm -rf /tmp/x && mkdir /tmp/x && unzip -q "$z" -d /tmp/x
-            # 1. module.prop 严格校验 (id regex / versionCode int / LF)
             python3 - "$z" <<'EOF'
           import re,sys
           z=sys.argv[1]
@@ -65,49 +43,77 @@ jobs:
           assert 'name' in props and 'description' in props, 'missing fields'
           print(f'  module.prop OK id={props["id"]} versionCode={props["versionCode"]}')
           EOF
-            # 2. shell 语法检查
             for sh in /tmp/x/*.sh; do
               [ -e "$sh" ] || continue
-              (busybox sh -n "$sh" 2>/dev/null || sh -n "$sh") && echo "  sh-syntax OK: $(basename $sh)"
+              sh -n "$sh" && echo "  sh-syntax OK: $(basename $sh)"
             done
-            # 3. CRLF 扫描
-            if grep -rl $'\r' /tmp/x >/dev/null 2>&1; then
-              echo "  WARN: CR characters found:"; grep -rl $'\r' /tmp/x || true
+            if grep -rl $'\r' /tmp/x --include='*.sh' >/dev/null 2>&1; then
+              echo "  WARN CR found:"; grep -rl $'\r' /tmp/x || true
             else echo "  LF clean"; fi
-            # 4. 格机/危险命令扫描
             if grep -rniE 'rm -rf /[ *$]|mkfs|dd if=/dev/(zero|urandom) of=/dev/[bs]|wipe|reboot bootloader|unlink /data' /tmp/x/*.sh /tmp/x/customize.sh 2>/dev/null; then
               echo "  DANGER_CMD_FOUND"; exit 1
             else echo "  danger-scan clean"; fi
-            # 5. DebloatMaster 安全: 默认不卸载
             if [ -f /tmp/x/service.sh ]; then
               grep -q "CONFIRM" /tmp/x/service.sh && echo "  debloat CONFIRM gate OK"
-              grep -q "uninstall -k --user 0" /tmp/x/service.sh && echo "  pm uninstall -k (保留数据) OK"
+              grep -q "uninstall -k --user 0" /tmp/x/service.sh && echo "  pm uninstall -k OK"
             fi
           done
           echo "STATIC_AUDIT_ALL_OK"
 
-      - name: Install AdSkipLite APK on emulator
-        run: |
-          cd /tmp/testdl
-          APK=$(ls AdSkipLite_*.apk 2>/dev/null | head -1)
-          if [ -z "$APK" ]; then echo "no apk in latest release"; exit 1; fi
-          adb install -r "$APK"
-          adb shell pm list packages | grep -q com.tonyai.adskip && echo "PACKAGE_INSTALLED_OK"
-          adb shell dumpsys package com.tonyai.adskip | grep -E "versionName|flags=|firstInstallTime" | head -5
+      - name: Upload audit artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-logs
+          path: /tmp/testdl
 
-      - name: Runtime crash probe (monkey + logcat)
-        run: |
-          adb shell monkey -p com.tonyai.adskip --pct-syskeys 0 --throttle 300 -v 40 >/tmp/monkey.log 2>&1 || true
-          sleep 5
-          adb logcat -d > /tmp/logcat.txt || true
-          if grep -q "FATAL EXCEPTION" /tmp/logcat.txt; then
-            echo "CRASH_DETECTED:"; grep -A8 "FATAL EXCEPTION" /tmp/logcat.txt | head -20; exit 1
-          else echo "NO_FATAL_CRASH"; fi
-          adb shell am force-stop com.tonyai.adskip 2>/dev/null || true
-          echo "EMULATOR_TEST_DONE"
+  emulator-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: static-audit
+    steps:
+      - uses: actions/checkout@v4
 
-      - name: Summary
+      - name: Enable KVM group perms
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm && echo KVM_OK
+
+      - name: Download APK from latest release
+        run: |
+          mkdir -p /tmp/testdl
+          APK_URL=$(curl -s https://api.github.com/repos/Seb5champion/module-hub/releases/latest | python3 -c "
+          import json,sys
+          for a in json.load(sys.stdin)['assets']:
+              if a['name'].endswith('.apk'): print(a['browser_download_url'])")
+          [ -n "$APK_URL" ] && curl -sL -o /tmp/testdl/app.apk "$APK_URL" && ls -la /tmp/testdl/
+
+      - name: Run emulator test (install + crash probe)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          arch: x86_64
+          force-emulator-avd-creation: false
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          script: |
+            adb shell getprop ro.build.version.release
+            adb install -r /tmp/testdl/app.apk && echo INSTALL_OK
+            adb shell pm list packages | grep -q com.tonyai.adskip && echo PACKAGE_INSTALLED_OK
+            adb shell dumpsys package com.tonyai.adskip | grep -E "versionName|firstInstallTime" | head -3 || true
+            adb shell monkey -p com.tonyai.adskip --pct-syskeys 0 --throttle 300 -v 40 > /tmp/monkey.log 2>&1 || true
+            sleep 5
+            adb logcat -d > /tmp/logcat.txt || true
+            if grep -q "FATAL EXCEPTION" /tmp/logcat.txt; then
+              echo "CRASH_DETECTED:"; grep -A8 "FATAL EXCEPTION" /tmp/logcat.txt | head -20; exit 1
+            else echo "NO_FATAL_CRASH"; fi
+            echo "EMULATOR_TEST_DONE"
+
+      - name: Upload runtime logs
         if: always()
-        run: |
-          echo "== emulator log tail =="; tail -5 /tmp/emu.log 2>/dev/null || true
-          echo "== monkey tail =="; tail -5 /tmp/monkey.log 2>/dev/null || true
+        uses: actions/upload-artifact@v4
+        with:
+          name: runtime-logs
+          path: |
+            /tmp/monkey.log
+            /tmp/logcat.txt
