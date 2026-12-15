@@ -12,20 +12,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Download latest release assets
+      - name: Download latest release assets (asset API + octet-stream)
         run: |
-          REL_URL=$(curl -s https://api.github.com/repos/Seb5champion/module-hub/releases/latest | python3 -c "import json,sys;print(json.load(sys.stdin)['assets_url'])")
-          curl -s "$REL_URL" > /tmp/assets.json
+          curl -s -H "Authorization: token ${{ github.token }}" https://api.github.com/repos/Seb5champion/module-hub/releases/latest > /tmp/rel.json
           python3 -c "
           import json
-          for a in json.load(open('/tmp/assets.json')):
-              print(a['name'], a['browser_download_url'])" > /tmp/asset_list.txt
+          for a in json.load(open('/tmp/rel.json'))['assets']:
+              print(a['name'], a['id'])" > /tmp/asset_list.txt
           mkdir -p /tmp/testdl && cd /tmp/testdl
-          while read -r name url; do
-            curl -fSL --retry 3 -H "Authorization: token ${{ github.token }}" -o "$name" "$url" || echo "DL_FAIL $name"
+          while read -r name aid; do
+            curl -fSL --retry 3 -H "Authorization: token ${{ github.token }}" -H "Accept: application/octet-stream" \
+              -o "$name" "https://api.github.com/repos/Seb5champion/module-hub/releases/assets/$aid" || echo "DL_FAIL $name"
           done < /tmp/asset_list.txt
-          for f in *; do
-            file -b "$f" | grep -qE "Zip|Zip archive" && echo "VALID_ZIP $f" || { echo "BAD_FILE $f type=$(file -b "$f" | head -c 60)"; rm -f "$f"; }
+          for f in *.zip *.apk; do
+            [ -e "$f" ] || continue
+            head -c 2 "$f" | grep -q "PK" && echo "VALID_ZIP $f" || { echo "BAD_FILE $f type=$(file -b "$f" | head -c 60)"; rm -f "$f"; }
           done
           ls -la /tmp/testdl
 
@@ -85,14 +86,14 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm && echo KVM_OK
 
-      - name: Download APK from latest release
+      - name: Download APK from latest release (asset API)
         run: |
           mkdir -p /tmp/testdl
-          APK_URL=$(curl -s https://api.github.com/repos/Seb5champion/module-hub/releases/latest | python3 -c "
+          APK_ID=$(curl -s -H "Authorization: token ${{ github.token }}" https://api.github.com/repos/Seb5champion/module-hub/releases/latest | python3 -c "
           import json,sys
           for a in json.load(sys.stdin)['assets']:
-              if a['name'].endswith('.apk'): print(a['browser_download_url'])")
-          [ -n "$APK_URL" ] && curl -fSL --retry 3 -H "Authorization: token ${{ github.token }}" -o /tmp/testdl/app.apk "$APK_URL" && file /tmp/testdl/app.apk | grep -q Zip && echo APK_VALID
+              if a['name'].endswith('.apk'): print(a['id'])")
+          [ -n "$APK_ID" ] && curl -fSL --retry 3 -H "Authorization: token ${{ github.token }}" -H "Accept: application/octet-stream" -o /tmp/testdl/app.apk "https://api.github.com/repos/Seb5champion/module-hub/releases/assets/$APK_ID" && head -c 2 /tmp/testdl/app.apk | grep -q PK && echo APK_VALID
 
       - name: Run emulator test (install + crash probe)
         uses: reactivecircus/android-emulator-runner@v2
