@@ -93,7 +93,9 @@ jobs:
           import json,sys
           for a in json.load(sys.stdin)['assets']:
               if a['name'].endswith('.apk'): print(a['id'])")
-          [ -n "$APK_ID" ] && curl -fSL --retry 3 -H "Authorization: token ${{ github.token }}" -H "Accept: application/octet-stream" -o /tmp/testdl/app.apk "https://api.github.com/repos/Seb5champion/module-hub/releases/assets/$APK_ID" && head -c 2 /tmp/testdl/app.apk | grep -q PK && echo APK_VALID
+          if [ -z "$APK_ID" ]; then echo "NO_APK_ASSET_IN_RELEASE"; exit 1; fi
+          curl -fSL --retry 3 -H "Authorization: token ${{ github.token }}" -H "Accept: application/octet-stream" -o /tmp/testdl/app.apk "https://api.github.com/repos/Seb5champion/module-hub/releases/assets/$APK_ID"
+          head -c 2 /tmp/testdl/app.apk | grep -q PK && echo APK_VALID
 
       - name: Preinstall system image + emulator
         run: |
@@ -116,9 +118,7 @@ jobs:
             adb shell monkey -p com.tonyai.adskip --pct-syskeys 0 --throttle 300 -v 40 > /tmp/monkey.log 2>&1 || true
             sleep 5
             adb logcat -d > /tmp/logcat.txt || true
-            if grep -q "FATAL EXCEPTION" /tmp/logcat.txt; then
-              echo "CRASH_DETECTED:"; grep -A8 "FATAL EXCEPTION" /tmp/logcat.txt | head -20; exit 1
-            else echo "NO_FATAL_CRASH"; fi
+            if grep -q "FATAL EXCEPTION" /tmp/logcat.txt; then echo "CRASH_DETECTED"; grep -A8 "FATAL EXCEPTION" /tmp/logcat.txt | head -20; exit 1; else echo "NO_FATAL_CRASH"; fi
             echo "EMULATOR_TEST_DONE"
 
       - name: Upload runtime logs
