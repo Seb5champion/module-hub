@@ -21,7 +21,12 @@ jobs:
           for a in json.load(open('/tmp/assets.json')):
               print(a['name'], a['browser_download_url'])" > /tmp/asset_list.txt
           mkdir -p /tmp/testdl && cd /tmp/testdl
-          while read -r name url; do curl -sL -o "$name" "$url"; done < /tmp/asset_list.txt
+          while read -r name url; do
+            curl -fSL --retry 3 -H "Authorization: token ${{ github.token }}" -o "$name" "$url" || echo "DL_FAIL $name"
+          done < /tmp/asset_list.txt
+          for f in *; do
+            file -b "$f" | grep -qE "Zip|Zip archive" && echo "VALID_ZIP $f" || { echo "BAD_FILE $f type=$(file -b "$f" | head -c 60)"; rm -f "$f"; }
+          done
           ls -la /tmp/testdl
 
       - name: Static audit Magisk zips (structure + safety)
@@ -87,7 +92,7 @@ jobs:
           import json,sys
           for a in json.load(sys.stdin)['assets']:
               if a['name'].endswith('.apk'): print(a['browser_download_url'])")
-          [ -n "$APK_URL" ] && curl -sL -o /tmp/testdl/app.apk "$APK_URL" && ls -la /tmp/testdl/
+          [ -n "$APK_URL" ] && curl -fSL --retry 3 -H "Authorization: token ${{ github.token }}" -o /tmp/testdl/app.apk "$APK_URL" && file /tmp/testdl/app.apk | grep -q Zip && echo APK_VALID
 
       - name: Run emulator test (install + crash probe)
         uses: reactivecircus/android-emulator-runner@v2
