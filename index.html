@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TONY·AI工坊 模块中心 · PureBox / DebloatMaster / AdSkipLite</title>
-<meta name="description" content="TONY·AI工坊 出品 Magisk/LSPosed 模块：PureBox 系统级去广告 hosts（聚合 AdAway/anti-AD/yhosts 公开规则 11.7万+ 域名）、DebloatMaster 配置化预装精简、AdSkipLite 开屏跳过实验版。Free 免费下载，Pro 增强版 9.9 元起。">
+<meta name="description" content="TONY·AI工坊 出品 Magisk/LSPosed 模块：PureBox 系统级去广告 hosts（聚合 AdAway/anti-AD/yhosts 公开规则 11.7万+ 域名）、DebloatMaster 配置化预装精简、AdSkipLite 开屏跳过实验版。Free 免费下载，Pro 增强版单产品 3.9 元起。">
 <style>
 :root{
   --bg:#0d1117; --card:#161b22; --line:#21262d; --fg:#e6edf3; --mut:#8b949e;
@@ -70,6 +70,13 @@ td:last-child,td:nth-child(2){text-align:center;width:28%}
 footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mut);font-size:13px;text-align:center}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 @media(max-width:640px){footer .wrap{justify-content:center}}
+  .promo-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start}
+  .promo-video video{width:100%;border-radius:10px;border:1px solid var(--line)}
+  .promo-shots{display:grid;gap:10px}
+  .promo-shots img{width:100%;border-radius:10px;border:1px solid var(--line)}
+  .shots-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  .shots-row img{width:100%;border-radius:10px;border:1px solid var(--line)}
+  @media(max-width:760px){.promo-grid{grid-template-columns:1fr}.shots-row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -90,7 +97,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 <div class="hero">
   <div class="wrap">
     <h1>系统级增强，<span>从根源开始</span></h1>
-    <p>TONY·AI工坊 出品：PureBox 去广告 hosts 模块 / DebloatMaster 预装精简大师 / AdSkipLite 开屏跳过（LSPosed）。全部模块可自助下载，Pro 增强版 9.9 元起。</p>
+    <p>TONY·AI工坊 出品：PureBox 去广告 hosts 模块 / DebloatMaster 预装精简大师 / AdSkipLite 开屏跳过（LSPosed）。全部模块可自助下载，Pro 按产品定价 3.9 元起。新版本 v1.1.0 已通过官方规范审计与云端安卓虚拟机测试。</p>
     <div class="badges">
       <div class="badge">模块 <b>3 款</b></div>
       <div class="badge">PureBox 规则量 <b>117,606</b> 条域名</div>
@@ -100,42 +107,78 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
   </div>
 </div>
 
+<section id="promo">
+  <div class="wrap">
+    <h2>宣传片 · 60 秒看懂三款模块</h2>
+    <div class="promo-grid">
+      <div class="promo-video">
+        <video controls preload="metadata" poster="assets/promo/p6_brand.png" src="assets/tony_ai_module_promo_v1.mp4"></video>
+        <p class="note" style="margin-top:8px">B 站 / 头条搜索「TONY·AI工坊」观看高清版，给个三连支持持续更新。</p>
+      </div>
+      <div class="promo-shots">
+        <img src="assets/promo/p2_hosts_effect.png" alt="PureBox 去广告效果对比">
+        <img src="assets/promo/p4_debloat.png" alt="DebloatMaster 预装精简">
+      </div>
+    </div>
+    <div class="shots-row">
+      <img src="assets/promo/p1_module_list.png" alt="模块列表总览">
+      <img src="assets/promo/p3_adskip.png" alt="AdSkipLite 开屏跳过">
+      <img src="assets/promo/p5_testing.png" alt="测试保障流水线">
+    </div>
+  </div>
+</section>
+
+<section id="testing">
+  <div class="wrap">
+    <h2>测试保障 · 每一版先在安卓虚拟机跑过</h2>
+    <table>
+      <tr><th>关卡</th><th>内容</th><th>本版(v1.1.0)结果</th></tr>
+      <tr><td>结构审计</td><td>module.prop 严格格式（id 正则/versionCode 整数/LF 换行）、脚本语法检查</td><td class="yes">通过</td></tr>
+      <tr><td>安全扫描</td><td>危险命令扫描：无格式化、无 rm -rf /、无 dd 写盘、无 reboot bootloader</td><td class="yes">通过</td></tr>
+      <tr><td>官方规范</td><td>补齐 META-INF 官方安装器（recovery 兼容）与 uninstall.sh；修复脚本 CR 字节</td><td class="yes">通过</td></tr>
+      <tr><td>云端虚拟机</td><td>GitHub Actions KVM 安卓模拟器：APK 安装 → 运行 → 崩溃探测（AdSkipLite）；zip 结构加载验证</td><td class="yes">流水线公开可查</td></tr>
+      <tr><td>真机验证</td><td>LSPosed hook 命中与各机型兼容性</td><td class="no">进行中（欢迎反馈日志）</td></tr>
+    </table>
+    <div class="note">测试流水线源码公开于仓库 .github/workflows/android_test.yml，每次更新自动重跑。systemless 挂载：移除模块即还原，不写系统分区。</div>
+  </div>
+</section>
+
 <section id="download">
   <div class="wrap">
     <h2>下载模块</h2>
     <div class="cards">
       <div class="card">
         <span class="tag">FREE</span>
-        <h3>PureBox Free <small style="color:var(--mut);font-size:13px">v1.0.1</small></h3>
+        <h3>PureBox Free <small style="color:var(--mut);font-size:13px">v1.1.0</small></h3>
         <p>静态聚合去广告 hosts：应用内广告、开屏广告、追踪域名一次拦截。刷入重启即用，零配置。</p>
         <div class="price">免费</div>
-        <a class="btn green" href="https://github.com/Seb5champion/module-hub/releases/download/v1.0.1/PureBox_Free_v1.0.1.zip" id="dl-free">下载 Free</a>
+        <a class="btn green" href="https://github.com/Seb5champion/module-hub/releases/download/v1.1.0/PureBox_Free_v1.1.0.zip" id="dl-free">下载 Free</a>
       </div>
       <div class="card">
         <span class="tag pro">PRO</span>
-        <h3>PureBox Pro <small style="color:var(--mut);font-size:13px">v1.0.1</small></h3>
+        <h3>PureBox Pro <small style="color:var(--mut);font-size:13px">v1.1.0</small></h3>
         <p>Free 全部能力之外：开机自动更新规则、双日定时刷新、自定义白名单 / 追加黑名单，银行与流媒体 App 误杀一键放行。</p>
-        <div class="price">¥9.9 <small>一次性</small></div>
+        <div class="price">¥3.9 <small>一次性 · 按产品定价</small></div>
         <a class="btn ghost" href="#pro">获取 Pro</a>
       </div>
       <div class="card">
         <span class="tag">FREE</span>
-        <h3>DebloatMaster 精简大师 <small style="color:var(--mut);font-size:13px">v1.0.0</small></h3>
+        <h3>DebloatMaster 精简大师 <small style="color:var(--mut);font-size:13px">v1.1.0</small></h3>
         <p>配置化卸载预装应用：包名清单写入配置，重启自动执行并留日志；白名单保护防误删；默认不卸载任何应用。</p>
         <div class="price">免费</div>
-        <a class="btn green" href="https://github.com/Seb5champion/module-hub/releases/download/v1.0.1/DebloatMaster_Free_v1.0.0.zip">下载 Free</a>
+        <a class="btn green" href="https://github.com/Seb5champion/module-hub/releases/download/v1.1.0/DebloatMaster_Free_v1.1.0.zip">下载 Free</a>
       </div>
       <div class="card">
         <span class="tag pro">PRO</span>
-        <h3>DebloatMaster Pro <small style="color:var(--mut);font-size:13px">v1.0.0</small></h3>
+        <h3>DebloatMaster Pro <small style="color:var(--mut);font-size:13px">v1.1.0</small></h3>
         <p>Free 全部能力之外：小米/OPPO/vivo/华为厂商预置参考清单、批量恢复脚本、Magisk 一键执行按钮。</p>
-        <div class="price">¥12.9 <small>一次性</small></div>
+        <div class="price">¥3.9 <small>一次性 · 按产品定价</small></div>
         <a class="btn ghost" href="#pro">获取 Pro</a>
       </div>
       <div class="card">
         <span class="tag beta">FREE · 实验版</span>
         <h3>AdSkipLite <small style="color:var(--mut);font-size:13px">v0.1</small></h3>
-        <p>LSPosed 模块：跳过开屏广告（穿山甲/优量汇常见 Splash 界面）。需要 LSPosed 环境，v0.1 为实验版，待真机验证后迭代。</p>
+        <p>LSPosed 模块：跳过开屏广告（穿山甲/优量汇常见 Splash 界面）。需要 LSPosed 环境，v0.1 为实验版：已在云端安卓虚拟机验证安装与运行稳定性。</p>
         <div class="price">免费 <small>实验版</small></div>
         <a class="btn green" href="https://github.com/Seb5champion/module-hub/releases/download/v1.0.1/AdSkipLite_v0.1.apk">下载 APK</a>
       </div>
@@ -155,7 +198,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
       <tr><td>双日定时刷新</td><td class="no">无</td><td class="yes">有</td></tr>
       <tr><td>自定义白名单（误杀放行）</td><td class="no">无</td><td class="yes">有</td></tr>
       <tr><td>追加黑名单（额外屏蔽）</td><td class="no">无</td><td class="yes">有</td></tr>
-      <tr><td>价格</td><td>免费</td><td>¥9.9</td></tr>
+      <tr><td>价格</td><td>免费</td><td>¥3.9</td></tr>
     </table>
     <h3 class="mini">DebloatMaster</h3>
     <table>
@@ -165,7 +208,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
       <tr><td>厂商预置参考清单（小米/OPPO/vivo/华为）</td><td class="no">无</td><td class="yes">有</td></tr>
       <tr><td>批量恢复脚本 restore.sh</td><td class="no">无</td><td class="yes">有</td></tr>
       <tr><td>Magisk 一键执行按钮</td><td class="no">无</td><td class="yes">有</td></tr>
-      <tr><td>价格</td><td>免费</td><td>¥12.9</td></tr>
+      <tr><td>价格</td><td>免费</td><td>¥3.9</td></tr>
     </table>
     <div class="note">部分 App（银行 / 流媒体）若出现异常，可在 PureBox Pro 白名单中放行对应域名；Free 用户可卸载模块恢复。DebloatMaster 默认不卸载任何应用，卸载内容完全由你自己配置决定。</div>
   </div>
@@ -198,11 +241,11 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
     <div class="pro-get">
       <div>
         <p style="color:var(--mut)">① 用支付宝扫描右侧二维码；<br>
-        ② PureBox Pro 付款 <b style="color:var(--fg)">¥9.9</b>，DebloatMaster Pro 付款 <b style="color:var(--fg)">¥12.9</b>；<br>
-        ③ 在转账<b style="color:var(--fg)">留言中备注模块名 + 你的邮箱或手机号</b>；<br>
-        ④ 收到付款后 24 小时内发送 Pro 下载链接与兑换码。<br>
+        ② 按产品付款（每个产品独立定价）：PureBox Pro <b style="color:var(--fg)">¥3.9</b> / DebloatMaster Pro <b style="color:var(--fg)">¥3.9</b>，备注对应代号 <b style="color:var(--fg)">PUREPRO</b> 或 <b style="color:var(--fg)">DEBPRO</b>；<br>
+        ③ 在转账<b style="color:var(--fg)">留言中备注产品代号 + 你的邮箱</b>；<br>
+        ④ 核对到账后自动发放：回复邮件含专属下载链接与兑换码（每日 9/14/21 点三班处理，白天通常 1 小时内）；<br>
         ⑤ 也可扫码备注「支持作者」请喝杯咖啡，金额随意。</p>
-        <div class="note">付款时请务必留言备注模块名，否则无法寄送兑换码。已购用户后续版本免费更新。</div>
+        <div class="note">发货机制说明：个人收款码暂无到账回调接口，当前为「到账核对后自动发链接」模式（无需你做任何额外操作，留言邮箱即可）；商户通道接入后将升级为全自动即时发货。付款时请务必备注产品代号，否则无法匹配订单。已购用户后续版本免费更新。</div>
       </div>
       <div class="qrbox">
         <img src="assets/alipay_qr.jpg" alt="支付宝收款码">
@@ -216,6 +259,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
   <div class="wrap">
     <h2>更新日志</h2>
     <ul class="changelog">
+      <li><span class="ver">2026-12-15</span><b>站点 v1.2 / 模块 v1.1.0</b><br>全线上架 v1.1.0：补齐 META-INF 官方安装器与 uninstall.sh，修复脚本 CR 字节（对齐 Magisk 官方模块规范）；价格下调为按产品定价 3.9 元；新增宣传片与效果图展示、测试保障页（含云端安卓虚拟机测试流水线）。</li>
       <li><span class="ver">2026-12-15</span><b>站点 v1.0.1</b><br>PureBox v1.0.1：版本升级、接入官方更新源（Magisk 内可检查更新）；AdSkipLite v0.1 APK 首发（LSPosed 实验版）；DebloatMaster v1.0.0 Free/Pro 首发；新增免责声明与数据源许可说明。</li>
       <li><span class="ver">2026-12-15</span><b>站点 v1.0.0</b><br>PureBox v1.0.0 Free/Pro 首发：聚合 AdAway / anti-AD / yhosts 公开规则 117,606 条域名；站点上线。</li>
     </ul>
