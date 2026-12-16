@@ -1,6 +1,6 @@
 {
- "version": "v1.1.0",
- "versionCode": 3,
- "zipUrl": "https://github.com/Seb5champion/module-hub/releases/download/v1.1.0/PureBox_Free_v1.1.0.zip",
- "changelog": "v1.1.0: 接入官方更新源(Magisk内可检查更新), 版本号自增; 拦截规则与v1.1.0一致"
+ "version": "v1.2.0",
+ "versionCode": 4,
+ "zipUrl": "https://github.com/Seb5champion/module-hub/releases/download/v1.2.0/PureBox_Free_v1.2.0.zip",
+ "changelog": "v1.2.0: 拦截域扩容117,606→198,431(+69%), 新增聚合StevenBlack/hosts(MIT); README注明数据来源与许可"
 }
