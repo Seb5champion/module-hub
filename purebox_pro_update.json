@@ -1,6 +1,6 @@
 {
- "version": "v1.2.0",
- "versionCode": 4,
- "zipUrl": "https://github.com/Seb5champion/module-hub/releases/download/v1.2.0/PureBox_Pro_v1.2.0.zip",
- "changelog": "v1.2.0: 拦截域356,698(新增StevenBlack MIT+1Hosts Lite MPL-2.0), 较Free多15.8万域; 数据来源与许可已注明"
+ "version": "v1.3.0",
+ "versionCode": 5,
+ "zipUrl": "https://github.com/Seb5champion/module-hub/releases/download/v1.3.0/PureBox_Pro_v1.3.0.zip",
+ "changelog": "v1.3.0: 拦截域356,698→1,245,174(+249%, 百万级), 新增聚合1Hosts Xtra(MPL-2.0); 较Free多104.3万域"
 }
