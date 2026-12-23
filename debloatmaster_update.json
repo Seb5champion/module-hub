@@ -1,6 +1,6 @@
 {
- "version": "v1.2.0",
- "versionCode": 3,
- "zipUrl": "https://github.com/Seb5champion/module-hub/releases/download/v1.2.1/DebloatMaster_Free_v1.2.0.zip",
- "changelog": "v1.2.0 配置模板与文档优化, 默认仍不卸载任何应用, 白名单保护+执行日志"
+  "version": "v1.2.2",
+  "versionCode": 4,
+  "zipUrl": "https://seb5champion.github.io/module-hub/releases/DebloatMaster_Free_v1.2.2.zip",
+  "changelog": "v1.2.2 QA修复版: 修复service.sh开机过早执行pm失败、兼容# CONFIRM=true与CONFIRM=true两种写法、修复uninstall.sh引号语法问题"
 }
